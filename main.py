@@ -29,6 +29,11 @@ class IBANResponse(BaseModel):
     error: Optional[str]
 
 
+@app.get("/health")
+def health() -> dict[str, str]:
+    return {"status": "ok"}
+
+
 @app.post("/v1/iban/validate", response_model=IBANResponse)
 def validate_iban(body: IBANRequest) -> IBANResponse:
     result = validate(body.iban)
