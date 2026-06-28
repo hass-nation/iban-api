@@ -19,6 +19,8 @@ COUNTRY_LENGTHS: dict[str, int] = {
     "VG": 24,
 }
 
+_IBAN_ALPHANUMERIC = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
+
 
 @dataclass
 class ValidationResult:
@@ -43,6 +45,14 @@ def _mod97(numeric_str: str) -> int:
     for ch in numeric_str:
         remainder = (remainder * 10 + int(ch)) % 97
     return remainder
+
+
+def _is_ascii_country_code(value: str) -> bool:
+    return len(value) == 2 and all("A" <= ch <= "Z" for ch in value)
+
+
+def _is_ascii_alphanumeric(value: str) -> bool:
+    return all(ch in _IBAN_ALPHANUMERIC for ch in value)
 
 
 def validate(raw: str) -> ValidationResult:
@@ -81,7 +91,7 @@ def validate(raw: str) -> ValidationResult:
     bban = normalized[4:]
 
     # ── Step 2a: both characters must be ASCII letters ───────────────────────
-    if not country_code.isalpha():
+    if not _is_ascii_country_code(country_code):
         return ValidationResult(
             valid=False,
             iban_normalized=normalized,
@@ -121,7 +131,7 @@ def validate(raw: str) -> ValidationResult:
         )
 
     # ── Step 4: character set check (A-Z, 0-9 only) ──────────────────────────
-    if not normalized.isalnum():
+    if not _is_ascii_alphanumeric(normalized):
         return ValidationResult(
             valid=False,
             iban_normalized=normalized,
