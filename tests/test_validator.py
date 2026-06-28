@@ -216,3 +216,8 @@ class TestHTTPLayer:
             "bban", "bank_name", "bic", "error",
         }
         assert expected_keys == set(body.keys())
+
+    def test_health_endpoint(self):
+        resp = self.client.get("/health")
+        assert resp.status_code == 200
+        assert resp.json() == {"status": "ok"}
