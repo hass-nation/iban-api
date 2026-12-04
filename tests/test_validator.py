@@ -109,6 +109,11 @@ class TestInvalidIBANs:
         assert r.valid is False
         assert r.error == "invalid_country_code"
 
+    def test_invalid_country_code_non_ascii_letter(self):
+        r = validate("\u00c4E89370400440532013000")
+        assert r.valid is False
+        assert r.error == "invalid_country_code"
+
     def test_invalid_length_too_short(self):
         # DE expects 22 chars; supply 21
         r = validate("DE8937040044053201300")
@@ -122,6 +127,11 @@ class TestInvalidIBANs:
 
     def test_invalid_characters(self):
         r = validate("DE89370400440532013@00")
+        assert r.valid is False
+        assert r.error == "invalid_characters"
+
+    def test_invalid_non_ascii_bban_character(self):
+        r = validate("DE89370400440532013\u00c400")
         assert r.valid is False
         assert r.error == "invalid_characters"
 
