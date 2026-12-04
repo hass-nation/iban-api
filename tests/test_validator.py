@@ -68,6 +68,11 @@ class TestValidIBANs:
         assert r.valid is True
         assert r.iban_normalized == "DE89370400440532013000"
 
+    def test_all_whitespace_stripped(self):
+        r = validate("DE89\t3704\n0044 0532\r0130 00")
+        assert r.valid is True
+        assert r.iban_normalized == "DE89370400440532013000"
+
     def test_lowercase_normalised(self):
         r = validate("de89370400440532013000")
         assert r.valid is True
@@ -122,6 +127,16 @@ class TestInvalidIBANs:
 
     def test_invalid_characters(self):
         r = validate("DE89370400440532013@00")
+        assert r.valid is False
+        assert r.error == "invalid_characters"
+
+    def test_non_ascii_country_code_rejected(self):
+        r = validate("DÉ89370400440532013000")
+        assert r.valid is False
+        assert r.error == "invalid_country_code"
+
+    def test_non_ascii_body_characters_rejected(self):
+        r = validate("DE8937040044053201300０")
         assert r.valid is False
         assert r.error == "invalid_characters"
 

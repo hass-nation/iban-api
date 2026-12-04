@@ -62,7 +62,7 @@ def validate(raw: str) -> ValidationResult:
         )
 
     # ── Step 1: strip spaces, uppercase ──────────────────────────────────────
-    normalized = raw.replace(" ", "").upper()
+    normalized = "".join(raw.split()).upper()
 
     if len(normalized) < 5:
         return ValidationResult(
@@ -81,7 +81,7 @@ def validate(raw: str) -> ValidationResult:
     bban = normalized[4:]
 
     # ── Step 2a: both characters must be ASCII letters ───────────────────────
-    if not country_code.isalpha():
+    if not country_code.isascii() or not country_code.isalpha():
         return ValidationResult(
             valid=False,
             iban_normalized=normalized,
@@ -121,7 +121,7 @@ def validate(raw: str) -> ValidationResult:
         )
 
     # ── Step 4: character set check (A-Z, 0-9 only) ──────────────────────────
-    if not normalized.isalnum():
+    if not normalized.isascii() or not normalized.isalnum():
         return ValidationResult(
             valid=False,
             iban_normalized=normalized,
